@@ -4,6 +4,7 @@ import {
   IsInt,
   IsNotEmpty,
   IsString,
+  Matches,
   Max,
   Min,
   validateSync,
@@ -46,6 +47,11 @@ export class EnvironmentVariables {
   @IsString()
   @IsNotEmpty()
   MONGO_URI: string;
+
+  @Matches(/^rediss?:\/\//, {
+    message: 'REDIS_URL must start with redis:// or rediss://',
+  })
+  REDIS_URL: string;
 }
 
 export function validateEnv(config: Record<string, unknown>) {

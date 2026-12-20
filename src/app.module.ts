@@ -6,6 +6,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { validateEnv } from './config/env.validation.js';
 import { HealthModule } from './health/health.module.js';
+import { RedisModule } from './redis/redis.module.js';
 
 @Module({
   imports: [
@@ -35,6 +36,8 @@ import { HealthModule } from './health/health.module.js';
         uri: config.getOrThrow<string>('MONGO_URI'),
       }),
     }),
+
+    RedisModule,
 
     // 100 requests per minute per client IP.
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),

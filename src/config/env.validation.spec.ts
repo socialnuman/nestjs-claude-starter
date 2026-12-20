@@ -8,6 +8,7 @@ const valid = {
   DB_PASSWORD: '',
   DB_NAME: 'app',
   MONGO_URI: 'mongodb://localhost:27017/app',
+  REDIS_URL: 'redis://localhost:6379',
 };
 
 describe('validateEnv', () => {

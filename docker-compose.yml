@@ -1,7 +1,7 @@
-# Backup setup: PostgreSQL + MongoDB in containers (and optionally the app).
+# Backup setup: PostgreSQL + MongoDB + Redis in containers (and optionally the app).
 #   docker compose --env-file .env.docker up -d                 # databases only
 #   docker compose --env-file .env.docker --profile app up -d --build   # databases + app
-# Host ports 5433/27018 avoid clashing with local installs on 5432/27017.
+# Host ports 5433/27018/6380 avoid clashing with local installs on 5432/27017/6379.
 services:
   postgres:
     image: postgres:17-alpine
@@ -16,7 +16,7 @@ services:
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
       interval: 5s
-      timeout: 3s
+      timeout: 60s
       retries: 10
 
   mongo:
@@ -28,7 +28,20 @@ services:
     healthcheck:
       test: ['CMD', 'mongosh', '--quiet', '--eval', 'db.adminCommand("ping").ok']
       interval: 5s
-      timeout: 5s
+      timeout: 60s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine
+    command: ['redis-server', '--appendonly', 'yes'] # persist data across restarts
+    ports:
+      - '127.0.0.1:6380:6379'
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 60s
       retries: 10
 
   app:
@@ -40,6 +53,7 @@ services:
       DB_HOST: postgres
       DB_PORT: '5432'
       MONGO_URI: mongodb://mongo:27017/${DB_NAME}
+      REDIS_URL: redis://redis:6379
       NODE_ENV: production
       PORT: '8000'
     ports:
@@ -49,7 +63,10 @@ services:
         condition: service_healthy
       mongo:
         condition: service_healthy
+      redis:
+        condition: service_healthy
 
 volumes:
   pgdata:
   mongodata:
+  redisdata:

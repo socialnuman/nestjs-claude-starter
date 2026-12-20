@@ -7,6 +7,7 @@ import {
 } from '@nestjs/terminus';
 import { ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
+import { RedisHealthIndicator } from './redis.health.js';
 
 @ApiTags('health')
 @SkipThrottle()
@@ -16,6 +17,7 @@ export class HealthController {
     private readonly health: HealthCheckService,
     private readonly postgres: TypeOrmHealthIndicator,
     private readonly mongo: MongooseHealthIndicator,
+    private readonly redis: RedisHealthIndicator,
   ) {}
 
   @Get()
@@ -24,6 +26,7 @@ export class HealthController {
     return this.health.check([
       () => this.postgres.pingCheck('postgres'),
       () => this.mongo.pingCheck('mongodb'),
+      () => this.redis.pingCheck('redis'),
     ]);
   }
 }

@@ -1,11 +1,12 @@
 # NestJS interview starter
 
-Minimal NestJS 12 boilerplate with PostgreSQL (TypeORM) and MongoDB (Mongoose), set up for coding with Claude Code.
+Minimal NestJS 12 boilerplate with PostgreSQL (TypeORM), MongoDB (Mongoose) and Redis (ioredis), set up for coding with Claude Code.
 No feature modules and no auth yet: add them on top (see `CLAUDE.md` for the conventions).
 
 **What's in it**
 - PostgreSQL via TypeORM (`synchronize: false`, migrations only) and MongoDB via Mongoose, both connected from config
-- `GET /health`: pings both databases via `@nestjs/terminus`
+- Redis: one shared `ioredis` client from a global `RedisModule` (inject with `@Inject(REDIS)`), closed on shutdown
+- `GET /health`: pings Postgres, Mongo and Redis via `@nestjs/terminus` (503 if any is down)
 - Swagger UI at `/docs`
 - Global: env validation, `ValidationPipe` (whitelist + forbidNonWhitelisted + transform), exception filter
   (`{ statusCode, error, message, path, timestamp }`), helmet, rate limiting (100 req/min), graceful shutdown hooks
@@ -13,9 +14,11 @@ No feature modules and no auth yet: add them on top (see `CLAUDE.md` for the con
 
 Requires Node.js 22+.
 
-## Option A: native (local PostgreSQL + MongoDB)
+## Option A: native (local PostgreSQL + MongoDB + Redis)
 
-Uses PostgreSQL on `localhost:5432` and MongoDB on `localhost:27017`.
+Uses PostgreSQL on `localhost:5432`, MongoDB on `localhost:27017` and Redis on `localhost:6379`.
+Redis has no official Windows build: run it in WSL (`sudo apt install redis-server`, then `redis-server --daemonize yes`);
+WSL forwards `localhost:6379` to Windows.
 
 ```powershell
 npm install
@@ -43,8 +46,8 @@ $env:PORT = 8100; npm run start:dev
 
 ## Option B: docker compose (backup)
 
-Databases run in containers on host ports **5433** (Postgres) and **27018** (Mongo), so they don't clash with
-local installs on 5432/27017.
+Databases run in containers on host ports **5433** (Postgres), **27018** (Mongo) and **6380** (Redis), so they
+don't clash with local installs on 5432/27017/6379.
 
 ```powershell
 Copy-Item .env.docker.example .env.docker   # set DB_PASSWORD
@@ -90,11 +93,12 @@ TypeORM runs with `synchronize: false`: every schema change is a migration. The 
 src/
   main.ts                 bootstrap (port from config)
   app.setup.ts            helmet, ValidationPipe, exception filter, shutdown hooks, Swagger (shared with e2e)
-  app.module.ts           config, TypeORM, Mongoose, throttler (global guard)
+  app.module.ts           config, TypeORM, Mongoose, Redis, throttler (global guard)
   config/env.validation.ts  env schema (class-validator); app won't start with bad env
   common/                 AllExceptionsFilter, pagination DTO
   database/               CLI data source + migrations (empty until your first entity)
-  health/                 /health with terminus
+  health/                 /health with terminus (+ custom Redis PING indicator)
+  redis/                  global RedisModule + REDIS injection token
 test/app.e2e-spec.ts      e2e test against real DBs
 ```
 

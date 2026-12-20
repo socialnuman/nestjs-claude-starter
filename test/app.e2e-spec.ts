@@ -62,12 +62,13 @@ describe('App (e2e)', () => {
     app?.kill();
   });
 
-  it('GET /health reports both databases up', async () => {
+  it('GET /health reports Postgres, Mongo and Redis up', async () => {
     const res = await api.get('/health').expect(200);
     expect(res.body.status).toBe('ok');
     expect(res.body.info).toMatchObject({
       postgres: { status: 'up' },
       mongodb: { status: 'up' },
+      redis: { status: 'up' },
     });
   });
 

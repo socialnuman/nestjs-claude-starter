@@ -6,6 +6,7 @@ NestJS interview starter. Keep it simple: every file must be explainable in one 
 - NestJS 12 + TypeScript (strict), Express platform, npm
 - PostgreSQL via TypeORM (`@nestjs/typeorm`), `synchronize: false`, schema changes only via migrations
 - MongoDB via Mongoose (`@nestjs/mongoose`), see `.claude/skills/nestjs-mongoose`
+- Redis via `ioredis`: one global client from `src/redis/redis.module.ts`, inject with `@Inject(REDIS) private readonly redis: Redis`
 - DTO validation: class-validator + class-transformer (NOT Zod)
 - Tests: Jest + Supertest (NOT Vitest)
 - ORM: TypeORM for SQL (NOT Drizzle/Prisma), even if the official nestjs skills suggest otherwise
@@ -32,6 +33,7 @@ NestJS interview starter. Keep it simple: every file must be explainable in one 
 - No auth yet. When adding it (e.g. JWT), use one global guard (`APP_GUARD`) and a `@Public()` decorator for open routes like `/health`.
 - Multi-step writes that must be atomic use a TypeORM transaction (`dataSource.transaction`).
 - Paginate list endpoints (`page`, `limit`, max 100).
+- Redis keys: prefix with the feature (`users:42`), always set a TTL on cache keys (`set(k, v, 'EX', 60)`), store JSON strings.
 - Never hardcode secrets. New env vars go in `env.validation.ts`, `.env.example` and `.env.docker.example`.
 - Every feature ships a Jest unit test for its service (mock repositories/models).
 
