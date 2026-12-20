@@ -34,12 +34,12 @@ npm run migration:run
 npm run start:dev
 ```
 
-Open http://localhost:3000/health and http://localhost:3000/docs.
+Open http://localhost:8000/health and http://localhost:8000/docs.
 
-Port 3000 already taken by another dev server? Override it for one run (a process env var beats `.env`):
+Port 8000 taken? Override it for one run (a process env var beats `.env`):
 
 ```powershell
-$env:PORT = 3100; npm run start:dev
+$env:PORT = 8100; npm run start:dev
 ```
 
 ## Option B: docker compose (backup)
@@ -60,7 +60,7 @@ npm run migration:run
 npm run start:dev
 ```
 
-or run the app in a container too (multi-stage `Dockerfile`, runs migrations on start, served on port **3001**):
+or run the app in a container too (multi-stage `Dockerfile`, runs migrations on start, served on host port **8001** so it can run next to a native app on 8000):
 
 ```powershell
 docker compose --env-file .env.docker --profile app up -d --build

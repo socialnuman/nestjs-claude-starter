@@ -41,8 +41,9 @@ services:
       DB_PORT: '5432'
       MONGO_URI: mongodb://mongo:27017/${DB_NAME}
       NODE_ENV: production
+      PORT: '8000'
     ports:
-      - '127.0.0.1:3001:3000'
+      - '127.0.0.1:8001:8000'
     depends_on:
       postgres:
         condition: service_healthy
