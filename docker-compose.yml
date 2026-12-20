@@ -1,0 +1,54 @@
+# Backup setup: PostgreSQL + MongoDB in containers (and optionally the app).
+#   docker compose --env-file .env.docker up -d                 # databases only
+#   docker compose --env-file .env.docker --profile app up -d --build   # databases + app
+# Host ports 5433/27018 avoid clashing with local installs on 5432/27017.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${DB_USER:?set DB_USER in .env.docker}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env.docker}
+      POSTGRES_DB: ${DB_NAME:?set DB_NAME in .env.docker}
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mongo:
+    image: mongo:8
+    ports:
+      - '127.0.0.1:27018:27017'
+    volumes:
+      - mongodata:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', 'db.adminCommand("ping").ok']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    profiles: ['app']
+    build: .
+    env_file: .env.docker
+    environment:
+      # Inside the compose network the app reaches the DBs by service name on default ports.
+      DB_HOST: postgres
+      DB_PORT: '5432'
+      MONGO_URI: mongodb://mongo:27017/${DB_NAME}
+      NODE_ENV: production
+    ports:
+      - '127.0.0.1:3001:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  mongodata:

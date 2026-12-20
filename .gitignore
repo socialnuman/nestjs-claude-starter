@@ -1,0 +1,19 @@
+# deps / build
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# env files with real values (only the *.example files are committed)
+.env
+.env.docker
+.env.*.local
+
+# logs / OS / editor
+*.log
+.DS_Store
+.vscode/
+.idea/
+
+# Claude Code local-only settings
+.claude/settings.local.json

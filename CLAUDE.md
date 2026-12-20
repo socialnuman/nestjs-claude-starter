@@ -12,6 +12,10 @@ NestJS interview starter. Keep it simple: every file must be explainable in one 
 - Config: `@nestjs/config` with env validation in `src/config/env.validation.ts`
 - Docs: `@nestjs/swagger` at `/docs`; health: `@nestjs/terminus` at `/health`
 
+## ESM (Nest 12 is ESM-only)
+- Relative imports end in `.js` (`import { X } from './x.js'`); use `import.meta.dirname`, not `__dirname`.
+- In tests import `jest` from `@jest/globals`; mock via DI providers, not `jest.mock()`.
+
 ## Layout
 - `src/<feature>/` = `<feature>.module.ts`, `.controller.ts`, `.service.ts`, `dto/`, `entities/` or `schemas/`, `*.spec.ts`
 - `src/common/` = cross-cutting code (filters, guards, decorators, pipes)
