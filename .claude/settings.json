@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "extraKnownMarketplaces": {
+    "nestjs": {
+      "source": {
+        "source": "github",
+        "repo": "nestjs/agent-skills"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "nestjs@nestjs": true
+  },
+  "permissions": {
+    "allow": [
+      "Bash(npm run build)",
+      "Bash(npm run lint)",
+      "Bash(npm test)",
+      "Bash(npm run test:e2e)",
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.docker)"
+    ]
+  }
+}
