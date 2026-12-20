@@ -1,7 +1,7 @@
 {
-  "name": "nestjs-ai",
+  "name": "nestjs-claude-starter",
   "version": "0.0.1",
-  "description": "Minimal NestJS interview starter: TypeORM/PostgreSQL + Mongoose/MongoDB",
+  "description": "NestJS 12 boilerplate for Claude Code: TypeORM/PostgreSQL, Mongoose/MongoDB, Redis (ioredis), Swagger, health checks",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",

@@ -17,7 +17,7 @@ export function configureApp(app: INestApplication) {
   app.enableShutdownHooks();
 
   const swaggerConfig = new DocumentBuilder()
-    .setTitle('NestJS interview starter')
+    .setTitle('nestjs-claude-starter')
     .setVersion('0.0.1')
     .build();
   SwaggerModule.setup('docs', app, () =>
