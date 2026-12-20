@@ -9,6 +9,7 @@ const valid = {
   DB_NAME: 'app',
   MONGO_URI: 'mongodb://localhost:27017/app',
   REDIS_URL: 'redis://localhost:6379',
+  JWT_SECRET: 'x'.repeat(32),
 };
 
 describe('validateEnv', () => {
@@ -28,5 +29,14 @@ describe('validateEnv', () => {
 
   it('rejects an invalid value', () => {
     expect(() => validateEnv({ ...valid, PORT: '99999' })).toThrow(/PORT/);
+  });
+
+  it('rejects a short JWT secret and a too-short token lifetime', () => {
+    expect(() => validateEnv({ ...valid, JWT_SECRET: 'short' })).toThrow(
+      /JWT_SECRET/,
+    );
+    expect(() => validateEnv({ ...valid, JWT_EXPIRES_IN: '10' })).toThrow(
+      /JWT_EXPIRES_IN/,
+    );
   });
 });

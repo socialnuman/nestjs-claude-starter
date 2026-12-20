@@ -19,6 +19,7 @@ export function configureApp(app: INestApplication) {
   const swaggerConfig = new DocumentBuilder()
     .setTitle('nestjs-claude-starter')
     .setVersion('0.0.1')
+    .addBearerAuth()
     .build();
   SwaggerModule.setup('docs', app, () =>
     SwaggerModule.createDocument(app, swaggerConfig),

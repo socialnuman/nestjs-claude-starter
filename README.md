@@ -1,16 +1,21 @@
 # nestjs-claude-starter
 
 Minimal NestJS 12 boilerplate with PostgreSQL (TypeORM), MongoDB (Mongoose) and Redis (ioredis), set up for coding with Claude Code.
-No feature modules and no auth yet: add them on top (see `CLAUDE.md` for the conventions).
+Includes JWT auth (register, login, `me`); add your feature modules on top (see `CLAUDE.md` for the conventions).
 
 **What's in it**
 - PostgreSQL via TypeORM (`synchronize: false`, migrations only) and MongoDB via Mongoose, both connected from config
 - Redis: one shared `ioredis` client from a global `RedisModule` (inject with `@Inject(REDIS)`), closed on shutdown
 - `GET /health`: pings Postgres, Mongo and Redis via `@nestjs/terminus` (503 if any is down)
-- Swagger UI at `/docs`
+- JWT auth: `POST /auth/register`, `POST /auth/login` (5 req/min each), `GET /auth/me`. A global `JwtAuthGuard`
+  protects every route; mark open ones with `@Public()`, read the caller with `@CurrentUser()`. Passwords are hashed
+  with Node's built-in scrypt; access tokens are HS256 with a pinned algorithm (no refresh tokens or revocation yet,
+  so keep `JWT_EXPIRES_IN` short). Register answers 409 for a taken email: a usual trade-off that does reveal which
+  emails exist. Rate limits are in memory, per instance (use Redis storage for the throttler if you scale out).
+- Swagger UI at `/docs` (click **Authorize** and paste the `accessToken` from login)
 - Global: env validation, `ValidationPipe` (whitelist + forbidNonWhitelisted + transform), exception filter
   (`{ statusCode, error, message, path, timestamp }`), helmet, rate limiting (100 req/min), graceful shutdown hooks
-- Jest unit tests (exception filter, env validation) and one e2e test (Supertest against the compiled app and real databases)
+- Jest unit tests (auth, users, guard, password hashing, exception filter, env, Redis health) and one e2e test (Supertest against the compiled app and real databases)
 
 Requires Node.js 22+.
 
@@ -95,7 +100,9 @@ src/
   app.setup.ts            helmet, ValidationPipe, exception filter, shutdown hooks, Swagger (shared with e2e)
   app.module.ts           config, TypeORM, Mongoose, Redis, throttler (global guard)
   config/env.validation.ts  env schema (class-validator); app won't start with bad env
-  common/                 AllExceptionsFilter, pagination DTO
+  auth/                   register/login/me, JWT config, scrypt password hashing
+  users/                  User entity (uuid id, unique email, hidden password hash) + UsersService
+  common/                 JwtAuthGuard, @Public(), @CurrentUser(), AllExceptionsFilter, pagination DTO
   database/               CLI data source + migrations (empty until your first entity)
   health/                 /health with terminus (+ custom Redis PING indicator)
   redis/                  global RedisModule + REDIS injection token

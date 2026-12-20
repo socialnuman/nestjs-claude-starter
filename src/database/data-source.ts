@@ -16,4 +16,5 @@ export default new DataSource({
   entities: [join(import.meta.dirname, '..', '**', '*.entity.js')],
   migrations: [join(import.meta.dirname, 'migrations', '*.js')],
   synchronize: false,
+  uuidExtension: 'pgcrypto',
 });
