@@ -13,8 +13,8 @@ Steps:
    - Build the module with `Test.createTestingModule`.
    - Mock TypeORM repositories with `getRepositoryToken(Entity)` and Mongoose models with `getModelToken(Name)`.
    - Cover the happy path, not-found (404), conflict/duplicate (409) and validation edge cases.
-3. For new or changed endpoints, add or extend a Supertest case in `test/*.e2e-spec.ts`
-   (apply the same global pipes/filters as `main.ts` via `configureApp`).
+3. For new or changed endpoints, add or extend a Supertest case in `test/app.e2e-spec.ts`
+   (it runs the compiled app over HTTP; `npm run test:e2e` builds first).
 4. Run `npm test` (and `npm run test:e2e` if the databases are reachable). Fix failing tests;
    if the code itself is wrong, report it instead of bending the test to pass.
 5. Report: files added/changed, what each test covers, and the final test output summary.

@@ -15,6 +15,8 @@ NestJS interview starter. Keep it simple: every file must be explainable in one 
 ## ESM (Nest 12 is ESM-only)
 - Relative imports end in `.js` (`import { X } from './x.js'`); use `import.meta.dirname`, not `__dirname`.
 - In tests import `jest` from `@jest/globals`; mock via DI providers, not `jest.mock()`.
+- E2E tests run the compiled app as a child process (`test/app.e2e-spec.ts`): Jest can't load AppModule in-process
+  because `@nestjs/throttler` is CommonJS. Unit tests that don't import throttler work in-process as usual.
 
 ## Layout
 - `src/<feature>/` = `<feature>.module.ts`, `.controller.ts`, `.service.ts`, `dto/`, `entities/` or `schemas/`, `*.spec.ts`

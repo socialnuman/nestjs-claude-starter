@@ -1,4 +1,4 @@
-// E2E tests boot the real AppModule against the databases configured in .env.
+// E2E tests start the compiled app (dist/main.js) and call it over HTTP; see test/app.e2e-spec.ts.
 /** @type {import('jest').Config} */
 export default {
   rootDir: '.',

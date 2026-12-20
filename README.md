@@ -10,7 +10,7 @@ Minimal NestJS 12 API with PostgreSQL (TypeORM) and MongoDB (Mongoose), set up f
 - Global: env validation, `ValidationPipe` (whitelist + forbidNonWhitelisted + transform), exception filter
   (`{ statusCode, error, message, path, timestamp }`), API-key guard (`x-api-key`, opt out with `@Public()`),
   helmet, rate limiting (100 req/min), graceful shutdown hooks
-- Jest unit tests (services + guard) and one e2e test (Supertest, real databases)
+- Jest unit tests (services + guard) and one e2e test (Supertest against the compiled app and real databases)
 
 Requires Node.js 22+.
 
@@ -35,6 +35,12 @@ npm run start:dev
 ```
 
 Open http://localhost:3000/health and http://localhost:3000/docs.
+
+Port 3000 already taken by another dev server? Override it for one run (a process env var beats `.env`):
+
+```powershell
+$env:PORT = 3100; npm run start:dev
+```
 
 ## Option B: docker compose (backup)
 
@@ -70,7 +76,7 @@ Stop with `docker compose --env-file .env.docker --profile app down` (add `-v` t
 | `npm run build` | Compile to `dist/` |
 | `npm run lint` | oxlint (type-aware) |
 | `npm test` | Jest unit tests |
-| `npm run test:e2e` | Jest e2e test (needs DBs from `.env`, migrated) |
+| `npm run test:e2e` | Build, then Jest e2e test (needs DBs from `.env`, migrated) |
 | `npm run test:cov` | Unit tests with coverage |
 | `npm run migration:generate -- src/database/migrations/AddX` | Build, then diff entities vs DB into a new migration |
 | `npm run migration:run` | Build, then apply pending migrations |
@@ -100,6 +106,9 @@ Notes on choices:
   mode (`--experimental-vm-modules`, `ts-jest` with `useESM`).
 - The Nest 12 CLI scaffold defaults to Vitest and adds `@nestjs/observe` (hosted telemetry). This starter uses Jest
   (team standard) and leaves telemetry out.
+- The e2e test starts `dist/main.js` as a child process and calls it over HTTP instead of using
+  `Test.createTestingModule`: `@nestjs/throttler` 6.x is still CommonJS, and Jest can't load a CommonJS package that
+  `require`s the ESM-only `@nestjs/common` (tried on Node 22 and 24). The black-box test also checks exactly what ships.
 - Postgres and Mongo can't share a transaction, so the audit log write is best-effort and logged on failure.
 
 ## How I use Claude Code here
