@@ -29,7 +29,7 @@ NestJS interview starter. Keep it simple: every file must be explainable in one 
 - Every DTO field has class-validator decorators and `@ApiProperty`.
 - Throw Nest HTTP exceptions (`NotFoundException`, `ConflictException`...) from services; the global filter shapes the body.
 - Error body: `{ statusCode, error, message, path, timestamp }`.
-- Routes are protected by the global API-key guard; mark open routes with `@Public()`.
+- No auth yet. When adding it (e.g. JWT), use one global guard (`APP_GUARD`) and a `@Public()` decorator for open routes like `/health`.
 - Multi-step writes that must be atomic use a TypeORM transaction (`dataSource.transaction`).
 - Paginate list endpoints (`page`, `limit`, max 100).
 - Never hardcode secrets. New env vars go in `env.validation.ts`, `.env.example` and `.env.docker.example`.

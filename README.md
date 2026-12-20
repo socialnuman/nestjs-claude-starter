@@ -1,16 +1,15 @@
 # NestJS interview starter
 
-Minimal NestJS 12 API with PostgreSQL (TypeORM) and MongoDB (Mongoose), set up for coding with Claude Code.
+Minimal NestJS 12 boilerplate with PostgreSQL (TypeORM) and MongoDB (Mongoose), set up for coding with Claude Code.
+No feature modules and no auth yet: add them on top (see `CLAUDE.md` for the conventions).
 
 **What's in it**
-- `products` (PostgreSQL/TypeORM): `POST /products`, `GET /products?page=&limit=`, `GET /products/:id`
-- `audit-logs` (MongoDB/Mongoose): written when a product is created; `GET /audit-logs`, `GET /audit-logs/:id`
-- `GET /health` (public): pings both databases via `@nestjs/terminus`
-- Swagger UI at `/docs` (click **Authorize** and paste your API key)
+- PostgreSQL via TypeORM (`synchronize: false`, migrations only) and MongoDB via Mongoose, both connected from config
+- `GET /health`: pings both databases via `@nestjs/terminus`
+- Swagger UI at `/docs`
 - Global: env validation, `ValidationPipe` (whitelist + forbidNonWhitelisted + transform), exception filter
-  (`{ statusCode, error, message, path, timestamp }`), API-key guard (`x-api-key`, opt out with `@Public()`),
-  helmet, rate limiting (100 req/min), graceful shutdown hooks
-- Jest unit tests (services + guard) and one e2e test (Supertest against the compiled app and real databases)
+  (`{ statusCode, error, message, path, timestamp }`), helmet, rate limiting (100 req/min), graceful shutdown hooks
+- Jest unit tests (exception filter, env validation) and one e2e test (Supertest against the compiled app and real databases)
 
 Requires Node.js 22+.
 
@@ -20,7 +19,7 @@ Uses PostgreSQL on `localhost:5432` and MongoDB on `localhost:27017`.
 
 ```powershell
 npm install
-Copy-Item .env.example .env   # then edit .env: DB_USER, DB_PASSWORD, API_KEY
+Copy-Item .env.example .env   # then edit .env: DB_USER, DB_PASSWORD
 ```
 
 Create the database once (enter your postgres password when asked):
@@ -48,7 +47,7 @@ Databases run in containers on host ports **5433** (Postgres) and **27018** (Mon
 local installs on 5432/27017.
 
 ```powershell
-Copy-Item .env.docker.example .env.docker   # set DB_PASSWORD and API_KEY
+Copy-Item .env.docker.example .env.docker   # set DB_PASSWORD
 docker compose --env-file .env.docker up -d
 ```
 
@@ -76,7 +75,7 @@ Stop with `docker compose --env-file .env.docker --profile app down` (add `-v` t
 | `npm run build` | Compile to `dist/` |
 | `npm run lint` | oxlint (type-aware) |
 | `npm test` | Jest unit tests |
-| `npm run test:e2e` | Build, then Jest e2e test (needs DBs from `.env`, migrated) |
+| `npm run test:e2e` | Build, then Jest e2e test (needs the DBs from `.env` running; real env vars override `.env`) |
 | `npm run test:cov` | Unit tests with coverage |
 | `npm run migration:generate -- src/database/migrations/AddX` | Build, then diff entities vs DB into a new migration |
 | `npm run migration:run` | Build, then apply pending migrations |
@@ -91,12 +90,10 @@ TypeORM runs with `synchronize: false`: every schema change is a migration. The 
 src/
   main.ts                 bootstrap (port from config)
   app.setup.ts            helmet, ValidationPipe, exception filter, shutdown hooks, Swagger (shared with e2e)
-  app.module.ts           config, TypeORM, Mongoose, throttler, global guards
+  app.module.ts           config, TypeORM, Mongoose, throttler (global guard)
   config/env.validation.ts  env schema (class-validator); app won't start with bad env
-  common/                 @Public() decorator, ApiKeyGuard, AllExceptionsFilter, pagination DTO
-  database/               CLI data source + migrations
-  products/               Postgres feature (entity, DTO, service, controller, unit test)
-  audit-logs/             Mongo feature (schema, service, controller, unit test)
+  common/                 AllExceptionsFilter, pagination DTO
+  database/               CLI data source + migrations (empty until your first entity)
   health/                 /health with terminus
 test/app.e2e-spec.ts      e2e test against real DBs
 ```
@@ -109,7 +106,8 @@ Notes on choices:
 - The e2e test starts `dist/main.js` as a child process and calls it over HTTP instead of using
   `Test.createTestingModule`: `@nestjs/throttler` 6.x is still CommonJS, and Jest can't load a CommonJS package that
   `require`s the ESM-only `@nestjs/common` (tried on Node 22 and 24). The black-box test also checks exactly what ships.
-- Postgres and Mongo can't share a transaction, so the audit log write is best-effort and logged on failure.
+- Postgres and Mongo can't share a transaction: when one request writes to both, make the second write best-effort
+  (or use an outbox) and say so.
 
 ## How I use Claude Code here
 

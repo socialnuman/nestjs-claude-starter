@@ -6,7 +6,6 @@ import {
   IsString,
   Max,
   Min,
-  MinLength,
   validateSync,
 } from 'class-validator';
 
@@ -25,10 +24,6 @@ export class EnvironmentVariables {
   @Min(1)
   @Max(65535)
   PORT: number = 8000;
-
-  @IsString()
-  @MinLength(16)
-  API_KEY: string;
 
   @IsString()
   @IsNotEmpty()

@@ -12,7 +12,7 @@ Review `git diff HEAD` (plus untracked files from `git status`) against `CLAUDE.
 
 1. Validation: every input goes through a DTO with class-validator; params like ids are validated (ParseIntPipe / ParseObjectIdPipe).
 2. Error handling: correct HTTP exceptions (404/409/400), no swallowed errors, no stack traces leaked to clients.
-3. Security: authz (routes guarded unless deliberately `@Public()`), no SQL/NoSQL injection (no string-built queries,
+3. Security: authz (once a global auth guard exists, routes guarded unless deliberately `@Public()`), no SQL/NoSQL injection (no string-built queries,
    no raw user objects passed into Mongo filters), no secrets in code or logs, no over-exposed fields in responses.
 4. Data integrity: transactions for multi-step writes, race conditions (check-then-insert should rely on unique constraints),
    migrations present for entity changes, `synchronize` still false.

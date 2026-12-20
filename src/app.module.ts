@@ -4,11 +4,8 @@ import { APP_GUARD } from '@nestjs/core';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AuditLogsModule } from './audit-logs/audit-logs.module.js';
-import { ApiKeyGuard } from './common/guards/api-key.guard.js';
 import { validateEnv } from './config/env.validation.js';
 import { HealthModule } from './health/health.module.js';
-import { ProductsModule } from './products/products.module.js';
 
 @Module({
   imports: [
@@ -43,12 +40,7 @@ import { ProductsModule } from './products/products.module.js';
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
 
     HealthModule,
-    ProductsModule,
-    AuditLogsModule,
   ],
-  providers: [
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
-    { provide: APP_GUARD, useClass: ApiKeyGuard },
-  ],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}

@@ -19,7 +19,6 @@ export function configureApp(app: INestApplication) {
   const swaggerConfig = new DocumentBuilder()
     .setTitle('NestJS interview starter')
     .setVersion('0.0.1')
-    .addApiKey({ type: 'apiKey', in: 'header', name: 'x-api-key' }, 'api-key')
     .build();
   SwaggerModule.setup('docs', app, () =>
     SwaggerModule.createDocument(app, swaggerConfig),
