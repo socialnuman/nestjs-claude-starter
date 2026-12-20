@@ -1,4 +1,4 @@
-# NestJS interview starter
+# nestjs-claude-starter
 
 Minimal NestJS 12 boilerplate with PostgreSQL (TypeORM), MongoDB (Mongoose) and Redis (ioredis), set up for coding with Claude Code.
 No feature modules and no auth yet: add them on top (see `CLAUDE.md` for the conventions).
