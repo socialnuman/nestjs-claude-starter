@@ -30,7 +30,8 @@ NestJS interview starter. Keep it simple: every file must be explainable in one 
 - Every DTO field has class-validator decorators and `@ApiProperty`.
 - Throw Nest HTTP exceptions (`NotFoundException`, `ConflictException`...) from services; the global filter shapes the body.
 - Error body: `{ statusCode, error, message, path, timestamp }`.
-- No auth yet. When adding it (e.g. JWT), use one global guard (`APP_GUARD`) and a `@Public()` decorator for open routes like `/health`.
+- Auth: the global `JwtAuthGuard` protects every route; mark open routes with `@Public()`, get the caller with `@CurrentUser() user: AuthUser`.
+- Never return password hashes (`select: false` on the column); same 401 message for unknown email and wrong password.
 - Multi-step writes that must be atomic use a TypeORM transaction (`dataSource.transaction`).
 - Paginate list endpoints (`page`, `limit`, max 100).
 - Redis keys: prefix with the feature (`users:42`), always set a TTL on cache keys (`set(k, v, 'EX', 60)`), store JSON strings.

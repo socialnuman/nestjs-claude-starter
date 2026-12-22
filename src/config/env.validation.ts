@@ -7,6 +7,7 @@ import {
   Matches,
   Max,
   Min,
+  MinLength,
   validateSync,
 } from 'class-validator';
 
@@ -52,6 +53,16 @@ export class EnvironmentVariables {
     message: 'REDIS_URL must start with redis:// or rediss://',
   })
   REDIS_URL: string;
+
+  // HS256 signing key. Generate: node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+  @IsString()
+  @MinLength(32)
+  JWT_SECRET: string;
+
+  // Access token lifetime in seconds.
+  @IsInt()
+  @Min(60)
+  JWT_EXPIRES_IN: number = 3600;
 }
 
 export function validateEnv(config: Record<string, unknown>) {
