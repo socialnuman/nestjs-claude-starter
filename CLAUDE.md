@@ -45,6 +45,29 @@ NestJS interview starter. Keep it simple: every file must be explainable in one 
 5. Use the `test-writer` subagent to write/run tests and the `code-reviewer` subagent to review the diff.
 6. Explain trade-offs briefly when choosing an approach.
 
+## Task workflow (feature by feature)
+Models: the main session (Opus) plans and writes the code; the `test-writer` and `code-reviewer`
+subagents run on Sonnet. Run the subagents automatically, without being asked, at the steps below.
+
+1. **Requirements**: read the task, list unclear points and edge cases as questions, and state assumptions.
+2. **Plan** (plan mode): split the work into small features, in build order. For each, name the files,
+   entities/migrations and endpoints. Wait for approval and apply the user's suggestions.
+3. **Per feature**, on one branch (`feat/<task>`), announcing each step in one line so progress is visible:
+   - "Building <feature>": write the code (module, DTOs, entity/schema, service, thin controller).
+   - "Writing tests for <feature>": run the `test-writer` subagent.
+   - "Reviewing <feature>": run the `code-reviewer` subagent on the diff; fix real findings, say which you skipped and why.
+   - "Verified": `npm run build && npm run lint && npm test` pass, then commit (`feat(<feature>): ...`).
+4. **Wrap up**: full check (plus `npm run test:e2e` if DBs are up), push, open one PR listing what is done,
+   what is not, and what to add next.
+
+## Keep it simple
+- Build the simplest version that meets the requirements with the conventions above; nothing speculative.
+- Complex tasks: add only the pieces the task needs (a transaction, an index, a Redis cache with TTL,
+  a guard), each explained in one sentence.
+- NestJS microservices (only if the task asks): use `@nestjs/microservices` with the transport the task names
+  (TCP by default, Redis if pub/sub is needed), `@MessagePattern` for request/response and `@EventPattern`
+  for events, shared DTOs validated like HTTP ones. Keep one module per service and no extra layers.
+
 ## Don't
 - Don't over-engineer: no CQRS, event buses, generic repositories, or extra layers unless asked.
 - Don't add dependencies without saying why.
